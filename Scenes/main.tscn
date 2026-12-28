@@ -1,0 +1,144 @@
+[gd_scene load_steps=16 format=3 uid="uid://b7ccbs1dah044"]
+
+[ext_resource type="Texture2D" uid="uid://ciknd710ysba" path="res://icon.svg" id="1_jjgbg"]
+[ext_resource type="Script" uid="uid://b12eovg668deh" path="res://Scripts/player.gd" id="2_bo1nx"]
+[ext_resource type="Script" uid="uid://ds8m2xodje0as" path="res://Scripts/cam_pivot.gd" id="3_8gbba"]
+[ext_resource type="Script" uid="uid://ddl77fxlm8mvh" path="res://Scripts/enemies.gd" id="4_kry3j"]
+[ext_resource type="Script" uid="uid://p6t3jytc48kx" path="res://Scripts/enemy.gd" id="5_21xkr"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_bo1nx"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_8gbba"]
+sky_material = SubResource("ProceduralSkyMaterial_bo1nx")
+
+[sub_resource type="Environment" id="Environment_jjvhh"]
+background_mode = 2
+sky = SubResource("Sky_8gbba")
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kry3j"]
+albedo_texture = ExtResource("1_jjgbg")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_21xkr"]
+albedo_texture = ExtResource("1_jjgbg")
+uv1_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_jjvhh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8gbba"]
+size = Vector3(1, 1, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8gbba"]
+size = Vector3(2, 1, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jjvhh"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_kry3j"]
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_jjvhh")
+
+[node name="Floor" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="CSGBox3D" type="CSGBox3D" parent="Floor"]
+material_override = SubResource("StandardMaterial3D_kry3j")
+size = Vector3(40, 1, 40)
+material = SubResource("StandardMaterial3D_21xkr")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_bo1nx")
+SPEED = 7.0
+
+[node name="Character" type="Node3D" parent="Player"]
+
+[node name="Top" type="MeshInstance3D" parent="Player/Character"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 1, 0)
+mesh = SubResource("BoxMesh_jjvhh")
+skeleton = NodePath("../Bottom")
+
+[node name="Bottom" type="MeshInstance3D" parent="Player/Character"]
+mesh = SubResource("BoxMesh_8gbba")
+
+[node name="CamPivot" type="Node3D" parent="Player"]
+script = ExtResource("3_8gbba")
+
+[node name="Camera3D" type="Camera3D" parent="Player/CamPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("BoxShape3D_8gbba")
+
+[node name="Stuff" type="Node3D" parent="Player"]
+
+[node name="Raycasts" type="Node3D" parent="Player/Stuff"]
+
+[node name="Shoot" type="RayCast3D" parent="Player/Stuff/Raycasts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="Enemy" type="Area3D" parent="."]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 2.1028843, -17.757545)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemy"]
+shape = SubResource("BoxShape3D_jjvhh")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Enemy"]
+mesh = SubResource("BoxMesh_kry3j")
+
+[node name="Enemies" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.770569, 0, 0)
+script = ExtResource("4_kry3j")
+
+[node name="Enemy" type="CharacterBody3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("5_21xkr")
+SPEED = 5.0
+
+[node name="Character" type="Node3D" parent="Enemies/Enemy"]
+
+[node name="Top" type="MeshInstance3D" parent="Enemies/Enemy/Character"]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 1, 0)
+mesh = SubResource("BoxMesh_jjvhh")
+skeleton = NodePath("../Bottom")
+
+[node name="Bottom" type="MeshInstance3D" parent="Enemies/Enemy/Character"]
+mesh = SubResource("BoxMesh_8gbba")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/Enemy"]
+shape = SubResource("BoxShape3D_8gbba")
+
+[node name="Stuff" type="Node3D" parent="Enemies/Enemy"]
+
+[node name="Raycasts" type="Node3D" parent="Enemies/Enemy/Stuff"]
+
+[node name="Shoot" type="RayCast3D" parent="Enemies/Enemy/Stuff/Raycasts"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 1, 0)
+mesh = SubResource("BoxMesh_jjvhh")
+skeleton = NodePath("../Bottom")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
