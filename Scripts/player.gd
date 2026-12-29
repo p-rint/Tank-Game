@@ -14,8 +14,7 @@ const JUMP_VELOCITY = 5
 @onready var char = $Character
 @onready var mesh: MeshInstance3D = $Character/MeshInstance3D
 
-@onready var shoot_Ray: RayCast3D = $Stuff/Raycasts/Shoot
-
+@export var health = 10
 
 func flatten(vector: Vector3) -> Vector3:
 	return Vector3( vector.x, 0, vector.z)
@@ -35,7 +34,7 @@ func move() -> void:
 
 func _physics_process(delta: float) -> void:
 	dt = delta
-	camForw = flatten($CamPivot.global_transform.basis.z).normalized()
+	camForw = $CamPivot.global_transform.basis.z.normalized()
 	setAim()
 	addGravity()
 	runInputs()
@@ -71,16 +70,26 @@ func runInputs() -> void:
 func setAim() -> void:
 	var shootDir = -camForw * 10
 	#$"../Top".position = $Character/Top.global_position + shootDir
-	shoot_Ray.target_position = shootDir
+	#shoot_Ray.target_position = shootDir
+
+
+const PBULLET = preload("uid://4rqqhwgak2ln")
 
 func Shoot():
-	shoot_Ray.force_raycast_update()
-	if shoot_Ray.is_colliding():
-		var collider : Area3D = shoot_Ray.get_collider()
-		if collider.name == "Enemy": #Change to smthing elsE!!!!
-			print("ya!!!")
+	var new = PBULLET.instantiate()
+	new.dir = -camForw
+	$"../Stuff/Bullets".add_child(new)
+	new.position = position + Vector3(0,1,0)
+	
+	
+
+func damage(dmg : float):
+	health -= dmg
 
 
 func checkLife() -> void:
+	if health <= 0:
+		
+		get_tree().change_scene_to_file("res://Scenes/main.tscn")
 	if position.y < -15:
 		get_tree().change_scene_to_file("res://main.tscn")

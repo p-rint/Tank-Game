@@ -4,7 +4,7 @@ var direction : Vector3
 var input_dir : Vector2
 var dt : float
 var targetRot = 0
-var camForw : Vector3
+var toPlr : Vector3
 
 @export var SPEED = 10.0
 const JUMP_VELOCITY = 5
@@ -14,14 +14,17 @@ const JUMP_VELOCITY = 5
 @onready var char = $Character
 @onready var mesh: MeshInstance3D = $Character/MeshInstance3D
 
-@onready var shoot_Ray: RayCast3D = $Stuff/Raycasts/Shoot
+@export var health = 10
+
+@onready var plr: CharacterBody3D = $"../../Player"
+
 
 
 func flatten(vector: Vector3) -> Vector3:
 	return Vector3( vector.x, 0, vector.z)
 
 func move() -> void:
-	#direction = flatten($CamPivot.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	direction = flatten(toPlr).normalized()
 	char.rotation.y = lerp_angle(char.rotation.y, targetRot, dt * 12)
 	
 	if direction:
@@ -35,6 +38,7 @@ func move() -> void:
 
 func _physics_process(delta: float) -> void:
 	dt = delta
+	toPlr = plr.position - position
 	#camForw = flatten($CamPivot.global_transform.basis.z).normalized()
 	setAim()
 	addGravity()
@@ -43,6 +47,7 @@ func _physics_process(delta: float) -> void:
 	move()
 	move_and_slide()
 	checkLife()
+	Shoot()
 	
 	
 	
@@ -69,18 +74,23 @@ func runInputs() -> void:
 
 
 func setAim() -> void:
-	var shootDir = -camForw * 10
-	#$"../Top".position = $Character/Top.global_position + shootDir
-	shoot_Ray.target_position = shootDir
+	pass
+
+const EBULLET = preload("uid://dyw3l3ofa4vvn")
 
 func Shoot():
-	shoot_Ray.force_raycast_update()
-	if shoot_Ray.is_colliding():
-		var collider : Area3D = shoot_Ray.get_collider()
-		if collider.name == "Enemy": #Change to smthing elsE!!!!
-			print("ya!!!")
+	var new = EBULLET.instantiate()
+	new.dir = toPlr.normalized()
+	$"../../Stuff/Bullets".add_child(new)
+	new.position = position + Vector3(0,1,0)
+
 
 
 func checkLife() -> void:
+	if health <= 0:
+		queue_free()
 	if position.y < -15:
-		get_tree().change_scene_to_file("res://main.tscn")
+		queue_free()
+
+func damage(dmg : float):
+	health -= dmg
