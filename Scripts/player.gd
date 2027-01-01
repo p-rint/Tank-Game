@@ -14,7 +14,13 @@ const JUMP_VELOCITY = 5
 @onready var char = $Character
 @onready var mesh: MeshInstance3D = $Character/MeshInstance3D
 
-@export var health = 10
+@export var health : float = 10.0
+
+@onready var UI: CanvasLayer = $"../UI"
+
+@export var mouseLocked = false
+
+var scrap = 0
 
 func flatten(vector: Vector3) -> Vector3:
 	return Vector3( vector.x, 0, vector.z)
@@ -62,7 +68,6 @@ func runInputs() -> void:
 	if Input.is_action_just_pressed("Shoot") and is_on_floor():
 		Shoot()
 	
-	
 	input_dir = Input.get_vector("Left", "Right", "Up", "Down")
 	
 
@@ -80,11 +85,15 @@ func Shoot():
 	new.dir = -camForw
 	$"../Stuff/Bullets".add_child(new)
 	new.position = position + Vector3(0,1,0)
+	#UI.showUpgrades()
 	
 	
 
 func damage(dmg : float):
 	health -= dmg
+
+func gotKill(enemy : CharacterBody3D):
+	scrap += 1
 
 
 func checkLife() -> void:
@@ -93,3 +102,7 @@ func checkLife() -> void:
 		get_tree().change_scene_to_file("res://Scenes/main.tscn")
 	if position.y < -15:
 		get_tree().change_scene_to_file("res://main.tscn")
+
+
+func _button3_up() -> void:
+	pass # Replace with function body.

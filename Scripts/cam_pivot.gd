@@ -30,6 +30,7 @@ func _input(event: InputEvent) -> void:
 		rotation.x = clampf(rotation.x,-PI/2,PI/2)
 	
 	if event is InputEventMouseButton and event.pressed:
+		
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 		
 	
@@ -38,6 +39,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_released("Tab"):
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
+	if player.mouseLocked:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.

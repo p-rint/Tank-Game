@@ -14,5 +14,5 @@ func _process(delta: float) -> void:
 
 func _on_area_entered(area: Area3D) -> void:
 	if area.name == "PHurtbox":
-		area.get_parent().damage(5)
+		area.get_parent().damage(1)
 		

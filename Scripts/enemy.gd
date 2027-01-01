@@ -13,11 +13,14 @@ const JUMP_VELOCITY = 5
 @onready var cam: Camera3D = $CamPivot/Camera3D
 @onready var char = $Character
 @onready var mesh: MeshInstance3D = $Character/MeshInstance3D
+@onready var animPlr: AnimationPlayer = $AnimationPlayer
+
 
 @export var health = 10
 
 @onready var plr: CharacterBody3D = $"../../Player"
-
+@onready var shootT: Timer = $Stuff/ShootTimer
+@onready var stunT: Timer = $Stuff/Stun
 
 
 func flatten(vector: Vector3) -> Vector3:
@@ -27,7 +30,7 @@ func move() -> void:
 	direction = flatten(toPlr).normalized()
 	char.rotation.y = lerp_angle(char.rotation.y, targetRot, dt * 12)
 	
-	if direction:
+	if direction and stunT.is_stopped():
 		velocity.x = lerp(velocity.x, direction.x * SPEED, dt * 8)
 		velocity.z = lerp(velocity.z, direction.z * SPEED, dt * 8)
 		targetRot = atan2(-direction.x, -direction.z)
@@ -39,15 +42,14 @@ func move() -> void:
 func _physics_process(delta: float) -> void:
 	dt = delta
 	toPlr = plr.position - position
-	#camForw = flatten($CamPivot.global_transform.basis.z).normalized()
+	
 	setAim()
 	addGravity()
-	runInputs()
 	
 	move()
 	move_and_slide()
 	checkLife()
-	Shoot()
+	
 	
 	
 	
@@ -58,19 +60,6 @@ func addGravity() -> void:
 	
 func jump() -> void:
 	velocity.y = JUMP_VELOCITY
-
-
-
-func runInputs() -> void:
-	#if Input.is_action_just_pressed("Jump") and is_on_floor():
-		#jump()
-
-	if Input.is_action_just_pressed("Shoot") and is_on_floor():
-		Shoot()
-	
-	
-	input_dir = Input.get_vector("Left", "Right", "Up", "Down")
-	
 
 
 func setAim() -> void:
@@ -88,9 +77,23 @@ func Shoot():
 
 func checkLife() -> void:
 	if health <= 0:
+		plr.gotKill(self)
 		queue_free()
 	if position.y < -15:
 		queue_free()
 
 func damage(dmg : float):
 	health -= dmg
+	animPlr.play("Hit")
+	
+
+func stun(time : float):
+	if time > stunT.time_left:
+		stunT.start(time)
+
+func knockback(dir : Vector3):
+	velocity = dir
+
+func _on_shoot_timer_timeout() -> void:
+	if stunT.is_stopped():
+		Shoot()
